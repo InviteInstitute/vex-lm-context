@@ -1,15 +1,11 @@
-"""Build static pages from an explicit file list and the fictional example factory."""
+"""Build one static page with fictional examples."""
 
 import argparse
 import json
-import posixpath
-import re
 from html import escape
 from pathlib import Path
 from shutil import copyfile
 from string import Template
-
-import markdown
 
 from vex_lm_context import minify, parse_model, render
 from vex_lm_context.examples import CASES, example
@@ -17,13 +13,6 @@ from vex_lm_context.examples import CASES, example
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 REPO = "https://github.com/InviteInstitute/vex-lm-context"
-PAGES = {
-    "quickstart": ("Quickstart", "docs/quickstart.md"),
-    "reference": ("Input reference", "docs/reference.md"),
-    "evidence": ("Evidence rules", "docs/decisions/001-evidence.md"),
-    "experiments": ("Experiments", "docs/experiments.md"),
-    "privacy": ("Privacy", "SECURITY.md"),
-}
 ASSETS = (
     "style.css",
     "compare.js",
@@ -36,34 +25,34 @@ FORMATS = {
     "original": (
         "Original JSON",
         "model_output",
-        "Full source, including identifiers and metadata.",
+        "The original JSON includes identifiers and metadata.",
     ),
     "minified": (
         "Minified JSON",
         "lm_minified",
-        "All values and identifiers remain. Only whitespace outside strings changes.",
+        "Only whitespace outside strings changes.",
     ),
     "readable": (
         "Readable",
         "lm_readable",
-        "Eight indicators grouped by source, with units, flags and provisional levels.",
+        "See all eight indicators by source, with units and flags.",
     ),
     "evidence": (
         "Evidence",
         "lm_evidence",
-        "Recorded facts first. Goal arithmetic and replay limits are explicit.",
+        "Check the score against the goal and see which estimates are uncertain.",
     ),
 }
 NOTES = {
-    "gap": "Subtract the recorded weight from 2,000 kg. The simulated path never enters that calculation.",
-    "zero": "The run measured zero. A 2,000 kg shortfall is supported.",
-    "missing": "The score is absent. The same simulated path cannot supply a missing weight.",
-    "exact": "The source still says initial_goal. Exactly 2,000 kg meets the main goal.",
-    "challenge": "Exactly 2,500 kg reaches both targets. The source calls this band secondary_goal.",
-    "partial": "A last reading survives, but without an end event there is no final score.",
-    "conflict": "The replay ends off the island. The recorded endpoint takes priority in the summary.",
-    "withheld": "A warning about synthetic movement suppresses the replay. The score and code remain.",
-    "tests": "Separate trials have reduced certainty. They do not change the recorded run.",
+    "gap": "The robot cleared 1,847 kg. It needed 153 kg more to reach 2,000 kg.",
+    "zero": "The record shows 0 kg. The robot fell 2,000 kg short of the goal.",
+    "missing": "The record has no score. The simulated path cannot tell us how much the robot cleared.",
+    "exact": "At 2,000 kg, the robot met the main goal. The source label is initial_goal.",
+    "challenge": "At 2,500 kg, the robot met both targets. The source label is secondary_goal.",
+    "partial": "The last reading was 1,847 kg. Without an end event, the final score is unknown.",
+    "conflict": "The replay ends off the island. The summary uses the recorded finish on the island.",
+    "withheld": "The summary omits the replay because it includes synthetic movement. It keeps the score and code evidence.",
+    "tests": "Only two of five trials gave valid results. The summary reports them separately from the run.",
 }
 
 
@@ -103,6 +92,7 @@ def home():
           <meter min="0" max="{len(base["original"].encode())}" value="{size}" aria-hidden="true"></meter>
         </label>""")
     return template("home.html").substitute(
+        repo=REPO,
         options="\n".join(options),
         examples="\n".join(examples),
         controls="".join(controls),
@@ -114,42 +104,6 @@ def home():
     )
 
 
-def guide(slug, source):
-    paths = {value[1]: key for key, value in PAGES.items()}
-
-    def relative(match):
-        href = match[1]
-        if href.startswith(("https://", "#")):
-            return match[0]
-        file, sep, anchor = href.partition("#")
-        dest = posixpath.normpath(posixpath.join(posixpath.dirname(source), file))
-        return f'href="{paths[dest]}.html{sep}{anchor}"'
-
-    md = markdown.Markdown(
-        extensions=["tables", "fenced_code", "toc"],
-        extension_configs={"toc": {"toc_depth": "2"}},
-    )
-    body = md.convert((ROOT / source).read_text(encoding="utf-8"))
-    body = re.sub(r'href="([^"]+)"', relative, body)
-
-    # Give long tables their own named scroll region for keyboard users.
-    def table(match):
-        text = match[0].replace("<th>", '<th scope="col">')
-        first = " and ".join(re.findall(r"<th [^>]*>(.*?)</th>", text)[:2])
-        return f'<div class="table" role="region" aria-label="Table by {first.lower()}" tabindex="0">{text}</div>'
-
-    body = re.sub(r"<table>.*?</table>", table, body, flags=re.S).replace(r"\|", "|")
-    items = list(PAGES)
-    next_page = items[(items.index(slug) + 1) % len(items)]
-    return template("guide.html").substitute(
-        toc=md.toc,
-        body=body,
-        source=f"{REPO}/blob/main/{source}",
-        next_page=next_page,
-        next_title=PAGES[next_page][0],
-    )
-
-
 def build(destination: Path):
     """Require a new output directory so old or unrelated files cannot be served."""
     destination.mkdir(parents=True, exist_ok=False)
@@ -157,29 +111,8 @@ def build(destination: Path):
         target = destination / asset
         target.parent.mkdir(exist_ok=True)
         copyfile(HERE / asset, target)
-    shell = template("base.html")
-    links = {
-        "index": "Compare",
-        **{k: v[0] for k, v in PAGES.items() if k != "privacy"},
-    }
-    for slug in ("index", *PAGES):
-        nav = []
-        for name, label in links.items():
-            current = ' aria-current="page"' if slug == name else ""
-            href = "index.html#compare" if name == "index" else name + ".html"
-            nav.append(f'<a href="{href}"{current}>{label}</a>')
-        if slug == "index":
-            title = "VEX LM Context"
-            content = home()
-            script = '<script src="compare.js" defer></script>'
-        else:
-            title = PAGES[slug][0] + " | VEX LM Context"
-            content = guide(slug, PAGES[slug][1])
-            script = ""
-        html = shell.substitute(
-            title=title, nav="\n".join(nav), repo=REPO, main=content, script=script
-        )
-        (destination / (slug + ".html")).write_text(html, encoding="utf-8")
+    html = template("base.html").substitute(repo=REPO, main=home())
+    (destination / "index.html").write_text(html, encoding="utf-8")
 
 
 if __name__ == "__main__":

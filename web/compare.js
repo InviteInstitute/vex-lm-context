@@ -26,10 +26,10 @@ function render(announce) {
       size.toLocaleString("en-US") +
       " bytes" +
       (size === original
-        ? " · Original size"
-        : " · " +
+        ? ""
+        : " (" +
           (100 - (size / original) * 100).toFixed(1) +
-          "% smaller than original JSON");
+          "% smaller than the original JSON)");
     byId("command").textContent =
       "python3 -m vex_lm_context demo " +
       scenario.value +
@@ -67,8 +67,7 @@ copy.addEventListener("click", async () => {
     selection.removeAllRanges();
     selection.addRange(range);
     label.textContent = "Text selected";
-    statusLine.textContent =
-      "Use your device’s copy command to copy the selected text.";
+    statusLine.textContent = "Use the copy command on your device.";
   }
   reset = setTimeout(() => {
     label.textContent = "Copy";

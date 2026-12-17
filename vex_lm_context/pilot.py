@@ -159,13 +159,12 @@ def _cards(source: Path) -> Iterator[str]:
                 yield f'<h2>Case {index}</h2><div class="cases">'
                 last = index
             output = escape(str(item.get("answer", "No reply requested.")))
-            metadata = " · ".join(
+            details = [
                 escape(str(item[key])) for key in ("model", "finish") if item.get(key)
-            )
+            ]
             if item.get("prompt_tokens") is not None:
-                metadata += (
-                    " · " + escape(str(item["prompt_tokens"])) + " prompt tokens"
-                )
+                details.append(escape(str(item["prompt_tokens"])) + " prompt tokens")
+            metadata = ", ".join(details)
             yield (
                 f"<article><h3>{escape(view)}</h3><p>{metadata}</p><pre>{output}</pre>"
                 f"<details><summary>Show prompt</summary><pre>{escape(prompt)}</pre></details></article>"
@@ -188,7 +187,7 @@ article{background:white;padding:1.25rem;border-top:4px solid #006855;min-width:
 pre{font:inherit;white-space:pre-wrap}h3{margin:0}summary{color:#006051;cursor:pointer;font-weight:bold;padding:.5rem 0}
 details pre{font:.88rem/1.6 monospace}article p{color:#425564;font-size:.9rem}
 </style></head><body><main><h1>Local tutor comparison</h1>
-<p>Private output. Check the measurements, source and uncertainty in each reply before comparing length.</p>
+<p>Keep this page private. Check each reply against the measurements and their limits before you compare reply lengths.</p>
 """)
         for card in _cards(source):
             out.write(card)

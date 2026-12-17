@@ -1,10 +1,10 @@
 # Privacy and reporting
 
-This is a public code and documentation project. The examples are invented. Please keep learner data and research material out of commits, issues, pull requests, screenshots, build artifacts and logs.
+Use fictional examples in public. Keep learner data and research files out of commits, issues, pull requests, screenshots, builds and logs.
 
 ## Keep the working files private
 
-Use a private directory outside the clone for inputs and outputs. A `.gitignore` pattern cannot protect text pasted into code or a previously tracked file.
+Store inputs and outputs outside the repository. A `.gitignore` rule cannot protect tracked files or text you paste into code.
 
 | Artifact | What it may contain |
 | --- | --- |
@@ -14,7 +14,7 @@ Use a private directory outside the clone for inputs and outputs. A `.gitignore`
 | Pilot plan, replies and HTML | User text, code, measurements, prompts and answers |
 | Measurements and reports | Information about a private collection or experiment |
 
-The two default views omit the direct student, session and run ID fields. They are still derived records. Removing identifiers does not guarantee anonymity.
+Both views omit student, session and run IDs. Other details can still identify a learner.
 
 ## Network and file behavior
 
@@ -22,7 +22,9 @@ The converter, demo, measurement and review tools run locally. The optional toke
 
 The pilot sends prompts only when you supply **both** a port and model. It connects to `127.0.0.1`. Before enabling it, check the service's permissions, logging, retention and forwarding behavior. If you are unsure, inspect the offline plan instead.
 
-The review page escapes text and loads no scripts or remote assets. It still contains the supplied content. Never publish a review page. The public site offers only built-in examples and has no upload field, third-party scripts, analytics code or inference endpoint.
+Never publish a review page. It escapes text and loads no scripts or remote files, but it still contains the original text.
+
+The public page uses fictional examples. It has no uploads, third-party scripts, analytics or model connection.
 
 Treat every CSV cell, label, program and reply as untrusted. The converter preserves existing spreadsheet formulas as text in the CSV. Import untrusted columns as text and never execute model output.
 
