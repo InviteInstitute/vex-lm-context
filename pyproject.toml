@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vex-lm-context"
+version = "1.0.0"
+description = "Two deterministic tutor views of a VEX Castle Crasher+ Day 1 learner model export"
+requires-python = ">=3.10"
+readme = "README.md"
+dependencies = []
+
+[project.urls]
+Documentation = "https://inviteinstitute.github.io/vex-lm-context/"
+Repository = "https://github.com/InviteInstitute/vex-lm-context"
+
+[project.scripts]
+vex-lm-context = "vex_lm_context.__main__:main"
+
+[tool.setuptools]
+packages = ["vex_lm_context"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
