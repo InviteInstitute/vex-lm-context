@@ -1,10 +1,10 @@
 # Quickstart
 
-Start with a fictional run. You can see both views, convert a file, and check the output without a model, API key or study export.
+Convert nine fictional runs and check both output columns. You need no study data, model or API key.
 
 ## Run the example
 
-You need Git and Python 3.10 or newer. Use `python` or `py -3` if that is how your system starts Python 3. Run these commands in a shell.
+Use Git and Python 3.10 or later. If your system uses another Python command, replace `python3` with `python` or `py -3`.
 
 ```sh
 git clone https://github.com/InviteInstitute/vex-lm-context.git
@@ -12,7 +12,7 @@ cd vex-lm-context
 python3 -m vex_lm_context demo
 ```
 
-The first block groups eight indicators by source. The second block starts with 1,847 kg cleared and a 153 kg gap to the goal. Try changing just the score.
+The readable view groups eight indicators by source. The evidence view reports 1,847 kg cleared and a 153 kg gap. Compare three scores.
 
 ```sh
 python3 -m vex_lm_context demo zero --view evidence
@@ -46,23 +46,27 @@ py -3 -m vex_lm_context convert "$work/example.csv" "$work/views.csv"
 py -3 -m vex_lm_context measure "$work/views.csv"
 ```
 
-Expect nine fictional rows. `views.csv` ends with `lm_readable` and `lm_evidence`. Each is one cell with embedded newlines. Turn on text wrapping or use a CSV parser. Splitting the file on newlines breaks rows. The length table reports UTF-8 bytes unless you supply a [local tokenizer](experiments.md#measure-length).
+Check that `views.csv` has nine data rows and ends with `lm_readable` and `lm_evidence`. Both columns contain line breaks within cells. Use a CSV parser or enable text wrap in a spreadsheet.
 
-For an optional installed command, run `python3 -m pip install .` in a virtual environment, then `vex-lm-context demo`. An installer may download the build backend. Running from a clone skips that step.
+The table shows UTF-8 bytes unless you supply a [local tokenizer](experiments.md#measure-length).
+
+To install the command, run `python3 -m pip install .` in a virtual environment. Then run `vex-lm-context demo`. The installer may download build tools. You can skip installation if you run Python from the clone.
 
 ## Convert your own export
 
-Keep the input and output in approved private storage. The converter expects the [Day 1 schema](reference.md). Use an unused destination name.
+**Keep both files private.** The output retains identifiers and other source fields. Keep real questions, code, prompts, replies and outputs out of Git. If cells may contain formulas, use a CSV parser or import all columns as text.
+
+Check the [Day 1 schema](reference.md). Choose a new filename on a filesystem that supports hard links.
 
 ```sh
 python3 -m vex_lm_context convert "/private/path/source.csv" "/private/path/views.csv"
 ```
 
-The converter checks the day and five identifying fields before rendering. It preserves row order and every original cell except existing copies of the two reserved columns. It writes UTF-8 CSV with standard quoting and CRLF record endings. A byte order mark on the input is accepted and omitted on output. Line endings or quoting can change without changing the parsed values.
+The converter checks the day and five identifiers. It preserves row order and all values except the two columns it refreshes.
 
-The writer streams into a temporary file in the destination directory. After every row passes it creates the requested name using a hard link. An error leaves the source and any existing destination alone. Use a filesystem with hard link support. An abrupt process kill can leave a private temporary file behind.
+The output uses UTF-8, standard CSV quotes and CRLF line endings. The converter omits any input byte order mark. Quotes and line endings can change without affecting cell values.
 
-**Conversion preserves private fields.** Keep real questions, code, identifiers, prompts, replies and all output files out of Git. If the source may contain formulas, use a CSV parser or import all columns as text in a spreadsheet.
+The converter writes a temporary file in the output directory. After all rows pass, it creates the final file with a hard link. Errors leave the source and existing files intact. A forced shutdown can leave a temporary file behind.
 
 ## Call the Python API
 
@@ -88,7 +92,7 @@ assert parse_model(minify(raw)) == model
 | `convert(source, destination)` | Check the CSV join, render every row and return the record count. Accept paths as strings or `Path` objects. |
 | `convert(source, destination, experimental=True)` | Also require `question` and `code` and append the [experimental fields](experiments.md#question-aware-views). |
 
-The API raises `ValueError` for model and row validation failures, `csv.Error` for malformed CSV, and filesystem exceptions such as `FileExistsError` for file operations. The CLI reports errors on standard error and exits with status 2.
+Invalid rows raise `ValueError`. Malformed CSV raises `csv.Error`. File errors include `FileExistsError`. The CLI writes errors to standard error and exits with status 2.
 
 ## Troubleshoot
 

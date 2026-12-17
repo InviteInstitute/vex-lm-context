@@ -1,10 +1,10 @@
 # Evidence rules
 
-This decision record describes the Day 1 formatter. The two outputs answer different questions about a run. What did each source report? Which facts can a tutor use, with what limits?
+The readable view shows what each source reported. The evidence view shows which conclusions the measurements support.
 
 ## Why two views
 
-Small tutor models receive the learner model alongside code, instructions and a question. Removing whitespace can save space without changing a single field. Grouping facts by source changes how the model reads them. Computing a shortfall also performs part of the tutor's reasoning. These interventions need separate comparisons.
+A tutor receives the run, code, instructions and question together. Minification saves space without changing a field. The readable view groups the fields by source. The evidence view also calculates the gap to the goal. Test each change separately.
 
 | Representation | Transformation | What a reader can recover |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Only minification preserves the entire parsed object. Retain the JSON for audit.
 
 ## A worked decision
 
-A fictional run ends with telemetry, an unflagged weight of 1,847 kg and a path covering 13.85% of the debris zone. Its program includes magnet boost. The replay estimates plow contact.
+In this example, the record shows 1,847 kg cleared. The simulated path covers 13.85% of the debris zone. The program includes magnet boost. The replay suggests contact with the plow.
 
 ```text
 Day 1: recorded 1847 kg cleared, 153 kg short of the 2,000 kg goal.
@@ -30,7 +30,9 @@ Provisional program features: repetition.
 
 You can reproduce the whole block with `python3 -m vex_lm_context demo gap --view evidence`.
 
-The 153 kg gap comes from subtracting 1,847 from 2,000. Only the recorded weight participates in that calculation. Coverage measures a path, net displacement measures separation from the start, and code can show a boost block even when execution never reaches it. None establishes that the robot picked up the plow.
+The gap is 2,000 kg minus 1,847 kg, or 153 kg. Only the recorded weight enters the calculation.
+
+Coverage measures the simulated path. Displacement measures the distance from the start. A boost block can exist without ever running. None of these facts confirms pickup.
 
 ## What changes a claim
 
@@ -58,6 +60,6 @@ The readable view rounds distances and percentages to three decimal places. The 
 
 Use one context field per condition. The two default views are deterministic functions of the same `model_output`. Swapping the question, code column or answer label cannot change them. The CSV layer uses the five join fields only to check alignment.
 
-The optional focused view reads the question and code. The handoff can also change the response instructions. Treat each as its own intervention. [The experiment guide](../experiments.md) describes how to compare replies and cost without mixing those changes.
+The focused view uses the question and code. The handoff can also change the instructions. [Test these changes separately](../experiments.md).
 
 The formatter assumes Day 1 thresholds and the [documented schema](../reference.md). New tasks or upstream label changes require a versioned decision and new boundary tests. A shorter context does not establish better tutoring.

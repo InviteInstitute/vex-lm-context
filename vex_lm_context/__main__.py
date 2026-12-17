@@ -18,7 +18,7 @@ def parser() -> argparse.ArgumentParser:
         description="Process VEX Castle Crasher+ Day 1 learner model exports locally.",
     )
     commands = root.add_subparsers(dest="command", required=True)
-    demo = commands.add_parser("demo", help="inspect invented examples")
+    demo = commands.add_parser("demo", help="inspect fictional runs")
     demo.add_argument("case", choices=CASES, nargs="?", default="gap")
     output = demo.add_mutually_exclusive_group()
     output.add_argument(
@@ -31,7 +31,7 @@ def parser() -> argparse.ArgumentParser:
     conversion.add_argument(
         "--experimental",
         action="store_true",
-        help="also write minified JSON, question-aware text, review and tutor input",
+        help="add minified JSON, focused evidence, a review note and a tutor prompt",
     )
     counts = commands.add_parser("measure", help="count bytes or tokens locally")
     counts.add_argument("source", type=Path)
@@ -52,7 +52,7 @@ def parser() -> argparse.ArgumentParser:
         "--limit",
         type=int,
         default=1,
-        help="number of consecutive input rows, starting at the first (default 1)",
+        help="use the first N rows (default 1)",
     )
     trial.add_argument(
         "--port",
@@ -65,7 +65,7 @@ def parser() -> argparse.ArgumentParser:
     )
     for sub in (conversion, trial, comparison):
         sub.add_argument("source", type=Path)
-        sub.add_argument("destination", type=Path, help="new file, must not exist")
+        sub.add_argument("destination", type=Path, help="path to a new file")
     return root
 
 
@@ -73,7 +73,7 @@ def run(args):
     if args.command == "demo":
         if args.csv:
             if args.case != "gap":
-                raise ValueError("--csv writes all cases, omit the case name")
+                raise ValueError("omit the case name when using --csv")
             write_examples(args.csv)
             print(f"Wrote {len(CASES)} fictional examples.")
         else:
@@ -91,7 +91,7 @@ def run(args):
                 )
             else:
                 print(
-                    f"Fictional example · {CASES[args.case]}\n\nlm_readable\n{readable}\n\nlm_evidence\n{evidence}"
+                    f"{CASES[args.case]} (fictional run)\n\nlm_readable\n{readable}\n\nlm_evidence\n{evidence}"
                 )
     elif args.command == "convert":
         n = convert(args.source, args.destination, experimental=args.experimental)
@@ -130,12 +130,12 @@ def main():
     try:
         run(args)
     except FileExistsError:
-        cli.error("destination exists, choose a new file")
+        cli.error("destination exists. Choose a new filename")
     except (UnicodeError, csv.Error):
         cli.error("check UTF-8 encoding, CSV quoting and field size")
     except OSError:
         cli.error(
-            "cannot read or write file, check paths, permissions and hard link support"
+            "cannot read or write file. Check paths, permissions and hard link support"
         )
     except ValueError as exc:
         cli.error(str(exc))

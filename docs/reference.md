@@ -1,10 +1,12 @@
 # Day 1 input reference
 
-The converter accepts one VEX VR Castle Crasher+ Day 1 learner model object per CSV row. Use `python3 -m vex_lm_context demo --view original` for a complete, valid example. The shape follows INVITE's [goal and strategy model](https://github.com/InviteInstitute/agent-lm-packages/tree/78f5e74a9d2eac7baaf57a16c3e7d8c236f54613/goal_strategy) with the Day 1 weight bands below. Other playgrounds and day profiles need their own rules.
+Each CSV row represents one VEX VR Castle Crasher+ Day 1 run. To inspect a valid record, run `python3 -m vex_lm_context demo --view original`.
+
+The export follows INVITE’s [goal and strategy model](https://github.com/InviteInstitute/agent-lm-packages/tree/78f5e74a9d2eac7baaf57a16c3e7d8c236f54613/goal_strategy) with the Day 1 weight bands below. Other days and playgrounds need separate rules.
 
 ## CSV contract
 
-Read and write the file with a comma-separated CSV parser. The first record is a header. Each subsequent record must have the same number of cells. Column names are case sensitive and unique. The file must contain at least one data record.
+Use a CSV parser. Include a header and at least one data row. Give each column a unique, case-sensitive name. Every row must have the same number of cells as the header.
 
 | CSV field | Rule |
 | --- | --- |
@@ -15,7 +17,9 @@ Read and write the file with a comma-separated CSV parser. The first record is a
 | `model_output` | A JSON object, usually quoted as one CSV cell. |
 | `question`, `code` | Required only for `convert --experimental` and `pilot`. The default renderer never reads them. |
 
-The five join values must match after converting the JSON value to text. For example, `"007"` in a CSV differs from JSON number `7`. Other columns pass through unchanged. The default command replaces only `lm_readable` and `lm_evidence` if present and places them last. Use `--experimental` again if you also need to refresh prior experimental fields.
+The converter compares the five identifiers as text. For example, CSV `007` does not match JSON number `7`.
+
+The converter places `lm_readable` and `lm_evidence` last and replaces any prior values. Other columns stay unchanged. To refresh experimental fields, use `--experimental` again.
 
 ## Model object
 
@@ -46,7 +50,7 @@ Each indicator has `channel`, `value`, `rung`, `flags` and `abstain_reason`. A r
 | `remain_on_island` | `on_island_observed` | `outcome`. Value and rung must both be `on_island` or both `off_island`. |
 | `remain_on_island` | `on_island_sim` | `simulation`. The same two labels describe a replay endpoint. |
 
-A known absence and an abstention carry different meanings. With no boost in executable code the contact measurement can be `not_armed` or unavailable. An active contact result would contradict the code. The formatter rejects it.
+If the code has no boost, the contact result must be `not_armed` or unavailable. The converter rejects a result that requires an active magnet.
 
 ## Weight and goals
 
@@ -62,11 +66,11 @@ The numeric reading determines whether a completed run reaches a target. The run
 | 2,501 to 3,999 | `high_goal` | Met | Met |
 | 4,000 or more | `advanced_goal` | Met | Met |
 
-The comparison requires an unflagged outcome, telemetry and an end event. Without an end event, the evidence view can report a last reading but cannot assign a final result. An early stop with a recorded end retains its reading and its early-stop warning. In a missing outcome, both the numeric gap and achievement are unknown.
+A final score requires telemetry, an unflagged weight and an end event. Without an end event, the summary reports only the last known weight. If the run stopped early, the summary flags the stop. If the weight is missing, the gap and result remain unknown.
 
 ## Fidelity
 
-Replay policy combines `fidelity.flags` with all flags on simulation indicators. It applies to the evidence view. The readable view keeps the original flags, placing the intersection at each channel heading.
+The evidence view combines `fidelity.flags` with all simulation flags. The readable view lists shared flags once under each source.
 
 | Input | Effect on the evidence view |
 | --- | --- |
@@ -101,4 +105,4 @@ Each level is a small integer or its string equivalent, or `U/` followed by an a
 | `task_state_regulation` | Task-triggered transition, repeated task transitions |
 | `recovery` | Correction and reassessment, recovery across test conditions |
 
-These describe a program under the model's conditions. They do not support an inference about the learner's ability. For the reasoning behind omissions, see [Evidence rules](decisions/001-evidence.md).
+These levels describe the program. They cannot establish the learner’s ability. See [Evidence rules](decisions/001-evidence.md).
