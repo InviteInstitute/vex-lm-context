@@ -1,7 +1,8 @@
-"""Build one static page with fictional examples."""
+"""Build a static comparison from fictional examples."""
 
 import argparse
 import json
+import re
 from html import escape
 from pathlib import Path
 from shutil import copyfile
@@ -17,42 +18,14 @@ ASSETS = (
     "style.css",
     "compare.js",
     "mark.svg",
-    "rover.svg",
     "fonts/hanken-grotesk.woff2",
     "fonts/OFL.txt",
 )
 FORMATS = {
-    "original": (
-        "Original JSON",
-        "model_output",
-        "The original JSON includes identifiers and metadata.",
-    ),
-    "minified": (
-        "Minified JSON",
-        "lm_minified",
-        "Only whitespace outside strings changes.",
-    ),
-    "readable": (
-        "Readable",
-        "lm_readable",
-        "See all eight indicators by source, with units and flags.",
-    ),
-    "evidence": (
-        "Evidence",
-        "lm_evidence",
-        "Check the score against the goal and see which estimates are uncertain.",
-    ),
-}
-NOTES = {
-    "gap": "The robot cleared 1,847 kg. It needed 153 kg more to reach 2,000 kg.",
-    "zero": "The record shows 0 kg. The robot fell 2,000 kg short of the goal.",
-    "missing": "The record has no score. The simulated path cannot tell us how much the robot cleared.",
-    "exact": "At 2,000 kg, the robot met the main goal. The source label is initial_goal.",
-    "challenge": "At 2,500 kg, the robot met both targets. The source label is secondary_goal.",
-    "partial": "The last reading was 1,847 kg. Without an end event, the final score is unknown.",
-    "conflict": "The replay ends off the island. The summary uses the recorded finish on the island.",
-    "withheld": "The summary omits the replay because it includes synthetic movement. It keeps the score and code evidence.",
-    "tests": "Only two of five trials gave valid results. The summary reports them separately from the run.",
+    "original": ("Original JSON", "model_output"),
+    "minified": ("Minified JSON", "lm_minified"),
+    "readable": ("Readable", "lm_readable"),
+    "evidence": ("Evidence summary", "lm_evidence"),
 }
 
 
@@ -68,39 +41,55 @@ def fields(case):
     )
 
 
+def highlight(name, text):
+    """Emphasize labels without changing the text readers copy."""
+    safe = escape(text, quote=False)
+    if name in ("original", "minified"):
+        return re.sub(r'"[a-z_]+"(?=:)', r"<strong>\g<0></strong>", safe)
+    if name == "readable":
+        return re.sub(r"(?m)^[A-Z][^:\n]*:?", r"<strong>\g<0></strong>", safe)
+    return re.sub(r"(?m)^[A-Z][^:\n.]*:", r"<strong>\g<0></strong>", safe)
+
+
+def panel(side, selected, base, maximum):
+    formats = []
+    for name, (label, column) in FORMATS.items():
+        state = " selected" if name == selected else ""
+        formats.append(
+            f'<option value="{name}" data-column="{column}"{state}>{label}</option>'
+        )
+    size = len(base[selected].encode())
+    label, column = FORMATS[selected]
+    return template("panel.html").substitute(
+        side=side,
+        view=selected,
+        formats="".join(formats),
+        label=label,
+        column=column,
+        size=f"{size:,}",
+        bytes=size,
+        maximum=maximum,
+        output=highlight(selected, base[selected]),
+    )
+
+
 def home():
-    base = fields("gap")
-    options = []
-    examples = []
-    controls = []
+    options, examples = [], []
     for case, title in CASES.items():
         options.append(f'<option value="{case}">{escape(title)}</option>')
         output = "".join(
-            f'<pre data-view="{name}" data-bytes="{len(text.encode())}">{escape(text)}</pre>'
+            f'<pre data-view="{name}" data-bytes="{len(text.encode())}">{highlight(name, text)}</pre>'
             for name, text in fields(case).items()
         )
-        examples.append(
-            f'<template id="case-{case}"><p>{escape(NOTES[case])}</p>{output}</template>'
-        )
-    for name, (label, column, description) in FORMATS.items():
-        size = len(base[name].encode())
-        checked = " checked" if name == "evidence" else ""
-        controls.append(f"""
-        <label class="format">
-          <input type="radio" name="view" value="{name}" data-field="{column}" data-info="{escape(description)}"{checked}>
-          <span>{label}</span><span class="size">{size:,} B</span>
-          <meter min="0" max="{len(base["original"].encode())}" value="{size}" aria-hidden="true"></meter>
-        </label>""")
-    return template("home.html").substitute(
-        repo=REPO,
-        options="\n".join(options),
-        examples="\n".join(examples),
-        controls="".join(controls),
-        note=NOTES["gap"],
-        field=FORMATS["evidence"][1],
-        info=FORMATS["evidence"][2],
-        first=escape(base["evidence"]),
-        size=f"{len(base['evidence'].encode()):,}",
+        examples.append(f'<template id="case-{case}">{output}</template>')
+
+    base = fields("gap")
+    maximum = max(len(base[name].encode()) for name in ("readable", "evidence"))
+    panels = panel("First", "readable", base, maximum) + panel(
+        "Second", "evidence", base, maximum
+    )
+    return template("base.html").substitute(
+        repo=REPO, options="".join(options), panels=panels, examples="\n".join(examples)
     )
 
 
@@ -111,8 +100,7 @@ def build(destination: Path):
         target = destination / asset
         target.parent.mkdir(exist_ok=True)
         copyfile(HERE / asset, target)
-    html = template("base.html").substitute(repo=REPO, main=home())
-    (destination / "index.html").write_text(html, encoding="utf-8")
+    (destination / "index.html").write_text(home(), encoding="utf-8")
 
 
 if __name__ == "__main__":

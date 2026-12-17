@@ -6,29 +6,24 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; font-src 'self'; img-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <title>VEX LM Context</title>
-  <meta name="description" content="Compare the original VEX VR Castle Crasher+ Day 1 JSON with two views for a tutor. Convert a sample CSV locally.">
+  <meta name="description" content="Compare original JSON, minified JSON, readable measurements and evidence for the same fictional VEX VR Castle Crasher+ Day 1 run.">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script src="compare.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
   <header>
-    <div class="wrap mast">
-      <a class="brand" href="index.html"><img src="mark.svg" width="36" height="36" alt="">VEX LM Context</a>
-      <nav aria-label="Main"><a href="#compare">Compare</a><a href="#run">Run locally</a></nav>
-      <a class="source" href="$repo">GitHub <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
-    </div>
+    <h1><img src="mark.svg" width="32" height="32" alt="">VEX LM Context</h1>
+    <label>Fictional run
+      <select id="scenario" disabled>$options</select>
+    </label>
+    <a href="$repo">GitHub <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
   </header>
-  <main id="main">$main</main>
-  <footer>
-    <div class="wrap foot">
-      <a href="https://github.com/InviteInstitute">INVITE Institute</a>
-      <a href="$repo/blob/main/SECURITY.md">Privacy</a>
-      <a href="$repo/blob/main/docs/reference.md">Input reference</a>
-      <a href="fonts/OFL.txt">Font license</a>
-    </div>
-  </footer>
+  <main id="compare" aria-label="Compare formats">
+    $panels
+  </main>
+  <div id="status" role="status" class="sr-only"></div>
+  $examples
 </body>
 </html>
