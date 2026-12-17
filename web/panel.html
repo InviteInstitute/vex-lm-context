@@ -1,0 +1,16 @@
+<section aria-label="$side view" data-view="$view">
+  <div class="toolbar">
+    <select aria-label="$side format" disabled>$formats</select>
+    <code>$column</code>
+    <button type="button" aria-label="Copy $label" hidden>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="7" y="7" width="10" height="11" rx="1.5"/><path d="M13 5V2H3v11h2"/></svg>
+      <span>Copy</span>
+    </button>
+  </div>
+  <div class="measure">
+    <span class="size">$size bytes</span>
+    <span class="difference"></span>
+    <meter aria-hidden="true" min="0" max="$maximum" value="$bytes"></meter>
+  </div>
+  <pre tabindex="0" role="region" aria-label="$label output">$output</pre>
+</section>

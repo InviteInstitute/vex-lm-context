@@ -1,76 +1,87 @@
 "use strict";
-const byId = (id) => document.getElementById(id);
-const scenario = byId("scenario");
-const formats = document.querySelectorAll('input[name="view"]');
-const output = byId("output");
-const copy = byId("copy");
-const statusLine = byId("status");
-let reset;
-function render(announce) {
-  const sample = byId("case-" + scenario.value).content;
-  const original = Number(sample.querySelector("pre").dataset.bytes);
-  for (const radio of formats) {
-    const block = sample.querySelector('[data-view="' + radio.value + '"]');
-    const size = Number(block.dataset.bytes);
-    const meter = radio.parentElement.querySelector("meter");
-    meter.max = original;
-    meter.value = size;
-    radio.parentElement.querySelector(".size").textContent =
-      size.toLocaleString("en-US") + " B";
-    if (!radio.checked) continue;
-    byId("name").textContent = radio.dataset.field;
-    byId("info").textContent = radio.dataset.info;
-    output.textContent = block.textContent;
-    output.scrollTop = 0;
-    byId("length").textContent =
-      size.toLocaleString("en-US") +
-      " bytes" +
-      (size === original
-        ? ""
-        : " (" +
-          (100 - (size / original) * 100).toFixed(1) +
-          "% smaller than the original JSON)");
-    byId("command").textContent =
-      "python3 -m vex_lm_context demo " +
-      scenario.value +
-      " --view " +
-      radio.value;
-    byId("note").textContent = sample.querySelector("p").textContent;
-    if (announce)
-      statusLine.textContent =
-        radio.dataset.field +
-        ". " +
-        byId("length").textContent +
-        ". " +
-        byId("note").textContent;
-  }
-  copy.querySelector("span").textContent = "Copy";
+const scenario = document.querySelector("#scenario");
+const panels = [...document.querySelectorAll("#compare section")];
+const statusLine = document.querySelector("#status");
+
+function render() {
+  const sample = document.getElementById("case-" + scenario.value).content;
+  const blocks = panels.map((panel) =>
+    sample.querySelector(
+      '[data-view="' + panel.querySelector("select").value + '"]',
+    ),
+  );
+  const maximum = Math.max(
+    ...blocks.map((block) => Number(block.dataset.bytes)),
+  );
+  const changes = [];
+  panels.forEach((panel, i) => {
+    const option = panel.querySelector("select").selectedOptions[0];
+    const block = blocks[i];
+    const bytes = Number(block.dataset.bytes);
+    const size = bytes.toLocaleString("en-US") + " bytes";
+    const difference =
+      bytes < maximum
+        ? ((1 - bytes / maximum) * 100).toFixed(1) + "% smaller"
+        : "";
+    const meter = panel.querySelector("meter");
+    meter.max = maximum;
+    meter.value = bytes;
+    panel.querySelector(".size").textContent = size;
+    panel.querySelector(".difference").textContent = difference;
+    if (
+      panel.dataset.view !== option.value ||
+      panel.dataset.case !== scenario.value
+    ) {
+      panel.dataset.view = option.value;
+      panel.dataset.case = scenario.value;
+      panel.querySelector("code").textContent = option.dataset.column;
+      const output = panel.querySelector("pre");
+      output.replaceChildren(...block.cloneNode(true).childNodes);
+      output.setAttribute("aria-label", option.text + " output");
+      output.scrollTop = 0;
+      const button = panel.querySelector("button");
+      button.setAttribute("aria-label", "Copy " + option.text);
+      button.querySelector("span").textContent = "Copy";
+    }
+    changes.push([option.text, size, difference].filter(Boolean).join(", "));
+  });
+  statusLine.textContent = changes.join(". ");
 }
-document.querySelector("fieldset").disabled = false;
-scenario.parentElement.hidden = false;
-copy.hidden = false;
-scenario.addEventListener("change", () => render(true));
-formats.forEach((radio) =>
-  radio.addEventListener("change", () => render(true)),
-);
-copy.addEventListener("click", async () => {
-  const label = copy.querySelector("span");
-  clearTimeout(reset);
-  try {
-    await navigator.clipboard.writeText(output.textContent);
-    label.textContent = "Copied";
-    statusLine.textContent = "Copied the selected example.";
-  } catch {
-    const range = document.createRange();
-    range.selectNodeContents(output);
-    const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-    label.textContent = "Text selected";
-    statusLine.textContent = "Use the copy command on your device.";
-  }
-  reset = setTimeout(() => {
-    label.textContent = "Copy";
-  }, 2400);
-});
-render(false);
+
+for (const panel of panels) {
+  const select = panel.querySelector("select");
+  select.disabled = false;
+  select.addEventListener("change", () => {
+    const other = panels.find((p) => p !== panel).querySelector("select");
+    // Selecting the opposite format swaps the two views.
+    if (other.value === select.value) other.value = panel.dataset.view;
+    render();
+  });
+  const button = panel.querySelector("button");
+  const label = button.querySelector("span");
+  const output = panel.querySelector("pre");
+  let reset;
+  button.hidden = false;
+  button.addEventListener("click", async () => {
+    clearTimeout(reset);
+    try {
+      await navigator.clipboard.writeText(output.textContent);
+      label.textContent = "Copied";
+      statusLine.textContent = "Copied " + select.selectedOptions[0].text + ".";
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(output);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      label.textContent = "Selected";
+      statusLine.textContent = "Use the copy command on your device.";
+    }
+    reset = setTimeout(() => {
+      label.textContent = "Copy";
+    }, 2000);
+  });
+}
+scenario.disabled = false;
+scenario.addEventListener("change", render);
+render();

@@ -6,7 +6,9 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from .build import ASSETS, ROOT, build, fields
+from vex_lm_context.examples import CASES
+
+from .build import ASSETS, ROOT, build, fields, home
 
 
 class Links(HTMLParser):
@@ -23,7 +25,35 @@ class Links(HTMLParser):
                 self.links.append(value)
 
 
+class Previews(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.outputs = []
+        self.current = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "pre":
+            self.current = []
+
+    def handle_data(self, text):
+        if self.current is not None:
+            self.current.append(text)
+
+    def handle_endtag(self, tag):
+        if tag == "pre":
+            self.outputs.append("".join(self.current))
+            self.current = None
+
+
 class SiteTests(unittest.TestCase):
+    def test_two_default_outputs_and_all_format_choices(self):
+        page = Previews()
+        page.feed(home())
+        base = fields("gap")
+        self.assertEqual(page.outputs[:2], [base["readable"], base["evidence"]])
+        expected = [text for case in CASES for text in fields(case).values()]
+        self.assertEqual(page.outputs[2:], expected)
+
     def test_worked_example(self):
         source = ROOT / "docs/decisions/001-evidence.md"
         self.assertIn(fields("gap")["evidence"], source.read_text(encoding="utf-8"))
