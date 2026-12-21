@@ -33,7 +33,7 @@ FEATURES = {
 ISLAND = {"on_island": "on", "off_island": "off"}
 
 GOAL = 2000
-CHALLENGE = 2500
+CHALLENGE = f"clear at least {GOAL} kg three times in a row"
 TOKEN = re.compile(r"[A-Za-z0-9_./-]{1,128}")
 NUMERIC = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
 
@@ -86,7 +86,7 @@ def weight_rung(kg):
         return "none"
     if kg <= GOAL:
         return "initial_goal"
-    if kg <= CHALLENGE:
+    if kg <= 2500:
         return "secondary_goal"
     if kg < 4000:
         return "high_goal"

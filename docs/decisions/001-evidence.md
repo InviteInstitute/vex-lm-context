@@ -50,7 +50,7 @@ The readable view rounds distances and percentages to three decimal places. The 
 | Try this example | What changes | What stays fixed |
 | --- | --- | --- |
 | `zero` then `missing` | A 2,000 kg gap becomes unknown. | The replay still covers the same area. |
-| `exact` then `challenge` | The run reaches the main goal and then both targets. | The targets remain inclusive. |
+| `exact` then `challenge` | The weight rises from 2,000 kg to 2,500 kg. | Both runs meet the goal. One run cannot show the challenge of three in a row. |
 | `partial` | The same reading loses its final result. | The last measured weight survives. |
 | `conflict` | The replay ends off the island. | The recorded finish still wins in the summary. |
 | `withheld` | A reliability flag removes the replay estimates. | The recorded weight and code evidence remain. |

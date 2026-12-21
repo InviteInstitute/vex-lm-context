@@ -94,15 +94,8 @@ def _select(model, q, code):
             or re.search(r"\b(goal|target|challenge|enough|short)\b", q)
         ):
             facts.append(score(weight, complete))
-            if (
-                "challenge" in q
-                and complete
-                and weight is not None
-                and weight < CHALLENGE
-            ):
-                facts.append(
-                    f"{CHALLENGE - weight} kg short of the optional challenge."
-                )
+            if "challenge" in q:
+                facts.append(f"One run cannot establish the challenge to {CHALLENGE}.")
         else:
             facts.append(f"Recorded {weight} kg cleared.")
         if re.search(r"\b(coverage|path|area|route|sweep|why)\b", q):
@@ -185,7 +178,7 @@ def prepare(model: dict, question: str, code: str) -> Handoff:
             data["code"] = code
             task = "Answer briefly. If debugging, name one observation that could test a possible cause. Treat every replay as an estimate. Never infer pickup from a boost instruction."
         task = (
-            f"Day 1 requires at least {GOAL} kg in one run. The optional target is {CHALLENGE} kg. "
+            f"Day 1 requires at least {GOAL} kg in one run. The optional challenge is to {CHALLENGE}. "
             + task
         )
     prompt = (
