@@ -3,7 +3,6 @@
 from decimal import Context, Decimal, DecimalException, localcontext
 
 from .schema import (
-    CHALLENGE,
     FEATURES,
     GOAL,
     ISLAND,
@@ -167,10 +166,8 @@ def score(weight, complete):
         status = f"{GOAL - kg} kg short of the 2,000 kg goal"
     elif kg == GOAL:
         status = "met the 2,000 kg goal exactly"
-    elif kg < CHALLENGE:
-        status = "met the 2,000 kg goal"
     else:
-        status = "met the 2,000 kg goal and the optional 2,500 kg challenge"
+        status = "met the 2,000 kg goal"
     return f"Day 1: recorded {kg} kg cleared, {status}."
 
 

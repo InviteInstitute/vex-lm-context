@@ -56,15 +56,16 @@ If the code has no boost, the contact result must be `not_armed` or unavailable.
 
 The numeric reading determines whether a completed run reaches a target. The rung only validates the export profile.
 
-| Recorded kg | Rung | Main goal | Optional challenge |
-| --- | --- | --- | --- |
-| 0 | `none` | Below | Below |
-| 1 to 1,999 | `initial_goal` | Below | Below |
-| 2,000 | `initial_goal` | Met | Below |
-| 2,001 to 2,499 | `secondary_goal` | Met | Below |
-| 2,500 | `secondary_goal` | Met | Met |
-| 2,501 to 3,999 | `high_goal` | Met | Met |
-| 4,000 or more | `advanced_goal` | Met | Met |
+| Recorded kg | Rung | Day 1 goal |
+| --- | --- | --- |
+| 0 | `none` | Below |
+| 1 to 1,999 | `initial_goal` | Below |
+| 2,000 | `initial_goal` | Met |
+| 2,001 to 2,500 | `secondary_goal` | Met |
+| 2,501 to 3,999 | `high_goal` | Met |
+| 4,000 or more | `advanced_goal` | Met |
+
+The optional Day 1 challenge is to clear at least 2,000 kg three times in a row. One row cannot establish it, so `lm_evidence` never reports it. The 2,500 kg band edge comes from the source model. It is not a Day 1 goal.
 
 A final score requires telemetry, an unflagged weight and an end event. Without an end event, the summary reports only the last known weight. If the run stopped early, the summary flags the stop. If the weight is missing, the gap and result remain unknown.
 

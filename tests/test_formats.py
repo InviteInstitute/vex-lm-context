@@ -64,10 +64,10 @@ class FormatTests(unittest.TestCase):
             (2000, "initial_goal", "goal exactly"),
             (2001, "secondary_goal", "met the 2,000 kg goal."),
             (2499, "secondary_goal", "met the 2,000 kg goal."),
-            (2500, "secondary_goal", "optional 2,500 kg challenge"),
-            (2501, "high_goal", "optional 2,500 kg challenge"),
-            (3999, "high_goal", "optional 2,500 kg challenge"),
-            (4000, "advanced_goal", "optional 2,500 kg challenge"),
+            (2500, "secondary_goal", "met the 2,000 kg goal."),
+            (2501, "high_goal", "met the 2,000 kg goal."),
+            (3999, "high_goal", "met the 2,000 kg goal."),
+            (4000, "advanced_goal", "met the 2,000 kg goal."),
         ]:
             with self.subTest(kg=kg):
                 m = example()
@@ -75,6 +75,8 @@ class FormatTests(unittest.TestCase):
                 readable, evidence = render(m)
                 self.assertIn(f"{kg} kg, rung={band}", readable)
                 self.assertIn(expected, evidence)
+                self.assertNotIn("2,500", evidence)
+                self.assertNotIn("challenge", evidence)
 
     def test_missing_zero_and_incomplete_are_distinct(self):
         missing, unknown = render(example("missing"))

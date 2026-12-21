@@ -13,7 +13,7 @@ CASES = {
     "zero": "Measured zero",
     "missing": "Missing score",
     "exact": "Exactly at goal",
-    "challenge": "Optional challenge",
+    "challenge": "Challenge needs three runs",
     "partial": "No end event",
     "conflict": "Island disagreement",
     "withheld": "Unreliable replay",

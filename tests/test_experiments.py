@@ -41,10 +41,11 @@ class FocusTests(unittest.TestCase):
         self.assertIn("on the island", focused)
         self.assertNotIn("off", focused)
         self.assertNotIn("1847", focused)
-        self.assertIn(
-            "653 kg short",
-            prepare(example(), "Did this run meet the challenge?", "").evidence,
-        )
+        for case in ("gap", "challenge"):
+            bundle = prepare(example(case), "Did this run meet the challenge?", "")
+            self.assertIn("One run cannot establish", bundle.evidence)
+            self.assertIn("three times in a row", bundle.prompt)
+            self.assertNotIn("2500 kg.", bundle.prompt)
         self.assertIn(
             "unknown", prepare(example("missing"), "What was my score?", "").evidence
         )
@@ -92,6 +93,8 @@ class FocusTests(unittest.TestCase):
         cells = render(m)
         pair = dict(prompts(row, m, cells, ("readable", "evidence")))
         for content in pair.values():
+            self.assertIn("three times in a row", content)
+            self.assertNotIn("2500", content)
             self.assertNotIn("NEVER", content)
             self.assertNotIn("EXAMPLE", content)
         self.assertEqual(
